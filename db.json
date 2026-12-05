@@ -1,0 +1,319 @@
+{
+  "usuarios": [
+    {
+      "id": 1,
+      "nome": "Ana Aluna",
+      "email": "aluno@exemplo.test",
+      "senha": "123",
+      "perfil": "ALUNO",
+      "ativo": true
+    },
+    {
+      "id": 2,
+      "nome": "Carlos Professor",
+      "email": "professor@exemplo.test",
+      "senha": "123",
+      "perfil": "PROFESSOR",
+      "ativo": true
+    },
+    {
+      "id": 3,
+      "nome": "Helena Coordenadora",
+      "email": "coordenador@exemplo.test",
+      "senha": "123",
+      "perfil": "COORDENADOR",
+      "ativo": true
+    },
+    {
+      "id": 4,
+      "nome": "Davi Aluno",
+      "email": "davi@exemplo.test",
+      "senha": "123",
+      "perfil": "ALUNO",
+      "ativo": true
+    },
+    {
+      "id": 5,
+      "nome": "Lívia Reis",
+      "email": "livia@exemplo.test",
+      "senha": "123",
+      "perfil": "PROFESSOR",
+      "ativo": true
+    },
+    {
+      "id": 6,
+      "nome": "Renato Silva",
+      "email": "renato@exemplo.test",
+      "senha": "123",
+      "perfil": "PROFESSOR",
+      "ativo": true
+    },
+    {
+      "id": 7,
+      "nome": "Nara Lima",
+      "email": "nara@exemplo.test",
+      "senha": "123",
+      "perfil": "PROFESSOR",
+      "ativo": true
+    }
+  ],
+  "cursos": [
+    {
+      "id": 1,
+      "nome": "Sistemas de Informação",
+      "codigo": "SI",
+      "coordenadorId": 3
+    }
+  ],
+  "alunos": [
+    {
+      "id": 1,
+      "usuarioId": 1,
+      "cursoId": 1,
+      "matricula": "N2-DEMO-001"
+    },
+    {
+      "id": 2,
+      "usuarioId": 4,
+      "cursoId": 1,
+      "matricula": "N2-DEMO-002"
+    }
+  ],
+  "professores": [
+    {
+      "id": 1,
+      "usuarioId": 2,
+      "siape": "100001",
+      "titulacao": "DOUTOR",
+      "area_atuacao": "Construção de software",
+      "externo": false,
+      "instituicao_origem": ""
+    },
+    {
+      "id": 2,
+      "usuarioId": 5,
+      "siape": "100002",
+      "titulacao": "MESTRE",
+      "area_atuacao": "Engenharia de software",
+      "externo": false,
+      "instituicao_origem": ""
+    },
+    {
+      "id": 3,
+      "usuarioId": 6,
+      "siape": "100003",
+      "titulacao": "DOUTOR",
+      "area_atuacao": "Banco de dados",
+      "externo": false,
+      "instituicao_origem": ""
+    },
+    {
+      "id": 4,
+      "usuarioId": 7,
+      "siape": "100004",
+      "titulacao": "ESPECIALISTA",
+      "area_atuacao": "Experiência do usuário",
+      "externo": true,
+      "instituicao_origem": "Instituição de Demonstração"
+    }
+  ],
+  "periodos": [
+    {
+      "id": 1,
+      "descricao": "2026-2",
+      "inicio_agendamento": "2026-12-01",
+      "fim_agendamento": "2026-12-22",
+      "prazo_envio_pre_banca": "2026-12-18",
+      "prazo_envio_versao_final": "2026-12-29"
+    }
+  ],
+  "tccs": [
+    {
+      "id": 1,
+      "alunoId": 1,
+      "orientadorId": 1,
+      "periodoId": 1,
+      "titulo": "Catálogo digital de equipamentos do laboratório",
+      "resumo": "Organização de empréstimos e manutenção de equipamentos da instituição.",
+      "palavras_chave": "gestão, software",
+      "status": "AGENDADO",
+      "criado_em": "2026-11-24T13:00:00Z"
+    },
+    {
+      "id": 2,
+      "alunoId": 2,
+      "orientadorId": 1,
+      "coorientadorId": 2,
+      "periodoId": 1,
+      "titulo": "Agenda de atendimento para projetos acadêmicos",
+      "resumo": "Organização dos horários de orientação e acompanhamento de projetos.",
+      "palavras_chave": "agenda, projetos, software",
+      "status": "APROVADO",
+      "criado_em": "2026-11-25T13:00:00Z"
+    }
+  ],
+  "arquivos": [
+    {
+      "id": 1,
+      "tccId": 1,
+      "enviadoPorId": 1,
+      "tipo": "PRE_BANCA",
+      "versao": 1,
+      "nome_original": "tcc-demonstracao-1.pdf",
+      "mime_type": "application/pdf",
+      "tamanho_bytes": 24576,
+      "hash_sha256": "63c6d2a37d8cbd6e7957d4fc4d712e7c640fe2f72fabd06b9fa2c79620dfda30",
+      "enviado_em": "2026-12-01T14:00:00Z",
+      "status": "APROVADO_ORIENTADOR"
+    },
+    {
+      "id": 2,
+      "tccId": 2,
+      "enviadoPorId": 4,
+      "tipo": "PRE_BANCA",
+      "versao": 1,
+      "nome_original": "tcc-demonstracao-2.pdf",
+      "mime_type": "application/pdf",
+      "tamanho_bytes": 24576,
+      "hash_sha256": "25927b30c29c48bd5dbd9fa173d6d7c2662f4afc34767120889758b1b9bffb25",
+      "enviado_em": "2026-12-01T14:00:00Z",
+      "status": "APROVADO_ORIENTADOR"
+    }
+  ],
+  "salas": [
+    {
+      "id": 1,
+      "nome": "Laboratório Horizonte",
+      "bloco": "B",
+      "capacidade": 28,
+      "possui_projetor": true
+    },
+    {
+      "id": 2,
+      "nome": "Sala de Seminários",
+      "bloco": "C",
+      "capacidade": 40,
+      "possui_projetor": true
+    },
+    {
+      "id": 3,
+      "nome": "Sala Mosaico",
+      "bloco": "A",
+      "capacidade": 18,
+      "possui_projetor": false
+    }
+  ],
+  "disponibilidades": [],
+  "bancas": [
+    {
+      "id": 1,
+      "tccId": 1,
+      "salaId": 1,
+      "arquivoAvaliadoId": 1,
+      "dataHoraInicio": "2026-12-04T17:00:00Z",
+      "duracaoMinutos": 60,
+      "modalidade": "PRESENCIAL",
+      "status": "CONFIRMADA",
+      "criadoEm": "2026-12-02T12:00:00Z"
+    },
+    {
+      "id": 2,
+      "tccId": 2,
+      "salaId": 2,
+      "arquivoAvaliadoId": 2,
+      "dataHoraInicio": "2026-12-03T12:00:00Z",
+      "duracaoMinutos": 60,
+      "modalidade": "PRESENCIAL",
+      "status": "REALIZADA",
+      "notaFinal": 8,
+      "resultado": "APROVADO",
+      "criadoEm": "2026-12-02T12:00:00Z"
+    }
+  ],
+  "membrosBanca": [
+    {
+      "id": 1,
+      "bancaId": 1,
+      "professorId": 1,
+      "papel": "PRESIDENTE",
+      "status_convite": "ACEITO"
+    },
+    {
+      "id": 2,
+      "bancaId": 1,
+      "professorId": 2,
+      "papel": "AVALIADOR",
+      "status_convite": "ACEITO"
+    },
+    {
+      "id": 3,
+      "bancaId": 1,
+      "professorId": 3,
+      "papel": "AVALIADOR",
+      "status_convite": "ACEITO"
+    },
+    {
+      "id": 4,
+      "bancaId": 1,
+      "professorId": 4,
+      "papel": "SUPLENTE",
+      "status_convite": "ACEITO"
+    },
+    {
+      "id": 5,
+      "bancaId": 2,
+      "professorId": 1,
+      "papel": "PRESIDENTE",
+      "status_convite": "ACEITO"
+    },
+    {
+      "id": 6,
+      "bancaId": 2,
+      "professorId": 2,
+      "papel": "AVALIADOR",
+      "status_convite": "ACEITO"
+    },
+    {
+      "id": 7,
+      "bancaId": 2,
+      "professorId": 3,
+      "papel": "AVALIADOR",
+      "status_convite": "ACEITO"
+    },
+    {
+      "id": 8,
+      "bancaId": 2,
+      "professorId": 4,
+      "papel": "SUPLENTE",
+      "status_convite": "ACEITO"
+    }
+  ],
+  "avaliacoes": [
+    {
+      "id": 1,
+      "membroBancaId": 5,
+      "nota": 7,
+      "parecer": "Trabalho avaliado na banca fictícia de demonstração.",
+      "exige_correcoes": false,
+      "registrada_em": "2026-12-03T13:15:00Z"
+    },
+    {
+      "id": 2,
+      "membroBancaId": 6,
+      "nota": 8,
+      "parecer": "Trabalho avaliado na banca fictícia de demonstração.",
+      "exige_correcoes": false,
+      "registrada_em": "2026-12-03T13:15:00Z"
+    },
+    {
+      "id": 3,
+      "membroBancaId": 7,
+      "nota": 9,
+      "parecer": "Trabalho avaliado na banca fictícia de demonstração.",
+      "exige_correcoes": false,
+      "registrada_em": "2026-12-03T13:15:00Z"
+    }
+  ],
+  "atas": [],
+  "notificacoes": []
+}

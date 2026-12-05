@@ -1,0 +1,44 @@
+# Dependências e saídas do build
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Configurações locais e chaves
+.env
+.env.*
+!.env.example
+.npmrc
+*.local
+*.pem
+*.key
+
+# Logs, dados locais e arquivos de entrega
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+backup/
+backups/
+db.local.json
+db.backup*.json
+db.entrega-*.tmp
+*.bak
+*.zip
+
+# Editor e sistema operacional
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
