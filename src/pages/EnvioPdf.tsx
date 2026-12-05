@@ -95,7 +95,7 @@ export default function EnvioPdf() {
 
   return (
     <main className="container py-4">
-      <Link to="/aluno">Meus TCCs</Link>
+      <Link to="/aluno/meu-tcc">Voltar aos TCCs</Link>
       <h1 className="mt-2">PDF e versões</h1>
       {carregando && <p role="status">Carregando versões…</p>}
       {erro && <Alert>{erro}</Alert>}
@@ -103,19 +103,23 @@ export default function EnvioPdf() {
       {tcc && (
         <>
           <p>{tcc.titulo}</p>
+          <div className="grid-pdf">
           <Card title="Nova versão">
             <form onSubmit={enviar}>
               <fieldset disabled={ocupado}>
                 <Select id="tipo-pdf" label="Tipo de versão" options={tiposArquivo} value={tipo}
                   onChange={(event) => setTipo(event.target.value)} />
+                <div className="area-pdf">
                 <FileInput key={versaoInput} id="arquivo-pdf" label="Arquivo PDF" accept="application/pdf"
                   error={erroArquivo} onChange={(event) => setArquivo(event.target.files?.[0] ?? null)} />
-                <Button type="submit">{ocupado ? 'Enviando…' : 'Enviar PDF'}</Button>
+                <p className="small text-body-secondary mb-0">Somente PDF, até 20 MB.</p>
+                </div>
+                <div className="d-grid mt-3"><Button type="submit">{ocupado ? 'Enviando…' : 'Enviar PDF'}</Button></div>
               </fieldset>
             </form>
           </Card>
-          <h2 className="h5">Histórico de versões</h2>
-          <HistoricoPdf arquivos={arquivos} />
+          <Card title="Histórico de versões"><HistoricoPdf arquivos={arquivos} /></Card>
+          </div>
         </>
       )}
     </main>

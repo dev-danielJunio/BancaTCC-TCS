@@ -2,7 +2,8 @@ import { request } from './api'
 import type { Usuario } from '../models/Usuario'
 import type { UsuarioDaSessao } from './sessao'
 
-export type ContaProfessor = Pick<Usuario, 'id' | 'nome' | 'email'>
+export type ContaUsuario = Pick<Usuario, 'id' | 'nome' | 'email'>
+export type ContaProfessor = ContaUsuario
 
 async function buscarPorEmail(email: string) {
   const filtro = new URLSearchParams({ email: email.trim() })
@@ -11,7 +12,12 @@ async function buscarPorEmail(email: string) {
 }
 
 export async function autenticar(email: string, senha: string): Promise<UsuarioDaSessao | null> {
-  const usuario = await buscarPorEmail(email)
+  const emailDigitado = email.trim()
+  const emailNormalizado = emailDigitado.toLowerCase()
+  let usuario = await buscarPorEmail(emailDigitado)
+  if (!usuario && emailDigitado !== emailNormalizado) {
+    usuario = await buscarPorEmail(emailNormalizado)
+  }
   if (!usuario?.ativo || usuario.senha !== senha) return null
   return { id: usuario.id, nome: usuario.nome, perfil: usuario.perfil }
 }
@@ -30,6 +36,7 @@ export async function salvarContaProfessor(nome: string, email: string, senha: s
   if (id === undefined) {
     dados.perfil = 'PROFESSOR'
     dados.ativo = true
+    dados.criado_em = new Date().toISOString()
   }
 
   const usuario = await request<Usuario>(id === undefined ? '/usuarios' : '/usuarios/' + id, {
@@ -37,6 +44,12 @@ export async function salvarContaProfessor(nome: string, email: string, senha: s
     body: JSON.stringify(dados),
   })
   return { id: usuario.id, nome: usuario.nome, email: usuario.email }
+}
+
+export function salvarContaAluno(nome: string, email: string, senha: string, id: number) {
+  return request<ContaUsuario>('/contas-aluno/' + id, {
+    method: 'PATCH', body: JSON.stringify({ nome, email, senha }),
+  })
 }
 
 export async function bancoSemUsuarios() {

@@ -4,6 +4,8 @@ import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Card from '../components/Card';
+import EtapasTcc from '../components/EtapasTcc';
+import InformacoesTcc from '../components/InformacoesTcc';
 import Modal from '../components/Modal';
 import LocalDaBanca from '../components/LocalDaBanca';
 import { mostrarNota } from '../models/Avaliacao';
@@ -24,7 +26,8 @@ import FormularioTcc from './aluno/FormularioTcc';
 type DadosTcc = Pick<Tcc, 'titulo' | 'resumo' | 'palavras_chave' | 'orientadorId' | 'coorientadorId' | 'periodoId'>;
 
 export default function PainelAluno() {
-  const usuarioId = usuarioDaSessao()?.id;
+  const usuario = usuarioDaSessao();
+  const usuarioId = usuario?.id;
   const [aluno, setAluno] = useState<Aluno>();
   const [tccs, setTccs] = useState<Tcc[]>([]);
   const [bancas, setBancas] = useState<Banca[]>([]);
@@ -94,7 +97,8 @@ export default function PainelAluno() {
   return (
     <main className="container py-4">
       <header className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-        <h1 className="mb-0">Meus TCCs</h1>
+        <div><h1 className="mb-1">Meus TCCs</h1>
+          {usuario && <p className="text-body-secondary mb-0">Olá, {usuario.nome.split(' ')[0]}.</p>}</div>
         <Button disabled={!aluno || docentes.length === 0 || periodos.length === 0} onClick={() => {
           setErroFormulario('');
           setAberto(true);
@@ -109,16 +113,12 @@ export default function PainelAluno() {
       {aluno && tccs.length === 0 && <p>Nenhum TCC cadastrado.</p>}
       {tccs.map((tcc) => {
         const banca = bancas.find((item) => item.tccId === tcc.id && item.status !== 'CANCELADA');
-        const orientador = docentes.find((item) => item.id === tcc.orientadorId);
+        const periodo = periodos.find((item) => item.id === tcc.periodoId);
         return (
           <Card key={tcc.id} title={tcc.titulo}>
-            <p className="mb-2">{tcc.resumo}</p>
-            <p>Palavras-chave: {tcc.palavras_chave}</p>
-            <p>Orientação: {orientador?.nome ?? 'Professor ' + tcc.orientadorId}</p>
-            {tcc.coorientadorId && (
-              <p>Coorientação: {docentes.find((item) => item.id === tcc.coorientadorId)?.nome ?? tcc.coorientadorId}</p>
-            )}
-            <p><Badge>{tcc.status.replaceAll('_', ' ')}</Badge></p>
+            <p><Badge variant={tcc.status === 'APTO_BANCA' ? 'success' : 'primary'}>{tcc.status.replaceAll('_', ' ')}</Badge></p>
+            <EtapasTcc tcc={tcc} banca={banca} />
+            <InformacoesTcc tcc={tcc} docentes={docentes} periodo={periodo} />
             {banca && (
               <p>
                 Banca: {banca.status.toLowerCase()} em {new Date(banca.dataHoraInicio).toLocaleString('pt-BR')}

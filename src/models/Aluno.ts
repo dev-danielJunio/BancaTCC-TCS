@@ -4,3 +4,16 @@ export interface Aluno {
   cursoId: number;
   matricula: string;
 }
+
+export interface AlunoComConta extends Aluno {
+  nome: string;
+  email: string;
+}
+
+export interface DadosCadastroAluno {
+  nome: string;
+  email: string;
+  senha: string;
+  matricula: string;
+  cursoId: number;
+}

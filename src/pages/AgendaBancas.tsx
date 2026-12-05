@@ -4,24 +4,39 @@ import { Link } from 'react-router-dom';
 import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
+import Card from '../components/Card';
 import CamposHorario from '../components/CamposHorario';
 import FormularioCadastro from '../components/FormularioCadastro';
 import Modal from '../components/Modal';
 import Select from '../components/Select';
 import Table from '../components/Table';
-import { horarioNoFormulario, temConflitoDeSala } from '../models/Banca';
+import { horarioNoFormulario } from '../models/Banca';
 import type { Banca, StatusBanca } from '../models/Banca';
-import { dadosDoHorario, diaDentroDoPeriodo, validarHorario } from '../models/HorarioBanca';
+import { dadosDoHorario, validarHorario } from '../models/HorarioBanca';
 import type { ErrosHorario, HorarioBanca } from '../models/HorarioBanca';
 import type { Sala } from '../models/Sala';
 import type { Tcc } from '../models/Tcc';
 import { bancaService } from '../services/bancaService';
-import { periodoService } from '../services/periodoService';
 import { salaService } from '../services/salaService';
 import { tccService } from '../services/tccService';
 
 const statusDaAgenda = [
   'SOLICITADA', 'CONFIRMADA', 'REAGENDADA', 'REALIZADA', 'CANCELADA',
+] as const;
+
+const textoStatus: Record<StatusBanca, string> = {
+  SOLICITADA: 'Solicitada',
+  CONFIRMADA: 'Confirmada',
+  REAGENDADA: 'Reagendada',
+  REALIZADA: 'Realizada',
+  CANCELADA: 'Cancelada',
+};
+
+const indicadores = [
+  { titulo: 'Solicitadas', status: 'SOLICITADA', cor: 'text-warning-emphasis' },
+  { titulo: 'Confirmadas', status: 'CONFIRMADA', cor: 'text-primary' },
+  { titulo: 'Realizadas', status: 'REALIZADA', cor: 'text-success' },
+  { titulo: 'Canceladas', status: 'CANCELADA', cor: 'text-danger' },
 ] as const;
 
 export default function AgendaBancas() {
@@ -82,37 +97,8 @@ export default function AgendaBancas() {
     }
     setOcupado(true);
     try {
-      const original = await bancaService.buscarPorId(banca.id);
-      if (original.status === 'REALIZADA' || original.status === 'CANCELADA') {
-        setErro('Esta banca já foi encerrada.');
-        return;
-      }
-      const trabalho = await tccService.buscarPorId(original.tccId);
       const novoAgendamento = novoHorario ? dadosDoHorario(novoHorario) : undefined;
-      const dados = novoAgendamento ?? original;
-      if (status !== 'CANCELADA') {
-        const periodo = await periodoService.buscarPorId(trabalho.periodoId);
-        const dia = horarioNoFormulario(dados.dataHoraInicio).slice(0, 10);
-        if (!diaDentroDoPeriodo(dia, periodo)) {
-          setErro('Escolha uma data dentro da janela de agendamento do período.');
-          return;
-        }
-      }
-      if (status !== 'CANCELADA') {
-        const agenda = await bancaService.listar();
-        if (temConflitoDeSala(agenda, dados.salaId, dados.dataHoraInicio, dados.duracaoMinutos, banca.id)) {
-          setErro('A sala já está ocupada nesse horário.');
-          return;
-        }
-      }
-      const salva = await bancaService.atualizar(banca.id, { ...novoAgendamento, status });
-      try {
-        await tccService.atualizar(trabalho.id, { status: status === 'CANCELADA' ? 'APTO_BANCA' : 'AGENDADO' });
-      } catch (falha) {
-        const { id, ...dadosAnteriores } = original;
-        await bancaService.atualizar(id, dadosAnteriores).catch(() => undefined);
-        throw falha;
-      }
+      const salva = await bancaService.gerenciar(banca.id, status, novoAgendamento);
       setBancas((atuais) => atuais.map((item) => item.id === salva.id ? salva : item));
       setAviso('Agenda atualizada.');
       setEditada(undefined);
@@ -136,7 +122,9 @@ export default function AgendaBancas() {
       <>{salas.find((sala) => sala.id === banca.salaId)?.nome}
         {banca.linkRemoto && <div><a href={banca.linkRemoto} target="_blank" rel="noreferrer">Abrir link</a></div>}</>
     ) },
-    { chave: 'status', titulo: 'Status', render: (banca: Banca) => <Badge>{banca.status}</Badge> },
+    { chave: 'status', titulo: 'Status', render: (banca: Banca) => <Badge variant={
+      banca.status === 'CANCELADA' ? 'danger' : banca.status === 'SOLICITADA' ? 'warning' : 'primary'
+    }>{textoStatus[banca.status]}</Badge> },
   ];
 
   return (
@@ -147,8 +135,17 @@ export default function AgendaBancas() {
       {aviso && <Alert variant="success">{aviso}</Alert>}
       {carregando ? <p role="status">Carregando agenda…</p> : (
         <>
-          <Select id="status-agenda" label="Status" value={filtro} onChange={(event) => setFiltro(event.target.value)}
-            options={[{ value: '', label: 'Todos' }, ...statusDaAgenda.map((item) => ({ value: item, label: item }))]} />
+          <dl className="indicadores-agenda">
+            {indicadores.map(({ titulo, status, cor }) => (
+              <div key={status} className="card card-body">
+                <dt className="text-body-secondary">{titulo}</dt>
+                <dd className={'mb-0 ' + cor}>{bancas.filter((banca) => banca.status === status).length}</dd>
+              </div>
+            ))}
+          </dl>
+          <Card title="Horários agendados">
+          <div className="filtro-agenda"><Select id="status-agenda" label="Status" value={filtro} onChange={(event) => setFiltro(event.target.value)}
+            options={[{ value: '', label: 'Todos' }, ...statusDaAgenda.map((item) => ({ value: item, label: textoStatus[item] }))]} /></div>
           <Table columns={colunas} data={bancas.filter((banca) => !filtro || banca.status === filtro)}
             emptyMessage="Nenhuma banca neste filtro." renderActions={(banca) => {
               if (banca.status === 'CANCELADA' || banca.status === 'REALIZADA') return null;
@@ -165,6 +162,7 @@ export default function AgendaBancas() {
                 </div>
               );
             }} />
+          </Card>
         </>
       )}
       <Modal show={!!editada} title="Reagendar banca" onClose={() => setEditada(undefined)} closeDisabled={ocupado}>

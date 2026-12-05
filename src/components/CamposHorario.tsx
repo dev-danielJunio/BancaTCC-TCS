@@ -1,5 +1,7 @@
 import type { ModalidadeBanca } from '../models/Banca';
 import type { ErrosHorario, HorarioBanca } from '../models/HorarioBanca';
+import type { PeriodoLetivo } from '../models/PeriodoLetivo';
+import { formatarData } from '../models/PeriodoLetivo';
 import type { Sala } from '../models/Sala';
 import Input from './Input';
 import Select from './Select';
@@ -8,6 +10,8 @@ interface CamposHorarioProps {
   horario: HorarioBanca;
   salas: Sala[];
   erros?: ErrosHorario;
+  periodo?: PeriodoLetivo;
+  configurarLocal?: boolean;
   onChange: (horario: HorarioBanca) => void;
 }
 
@@ -17,15 +21,25 @@ const modalidades = [
   { value: 'HIBRIDA', label: 'Híbrida' },
 ];
 
-export default function CamposHorario({ horario, salas, erros = {}, onChange }: CamposHorarioProps) {
+export default function CamposHorario({ horario, salas, erros = {}, periodo, configurarLocal = false, onChange }: CamposHorarioProps) {
   return (
     <>
       <div className="row">
-        <div className="col-12 col-md-7">
-          <Input id="inicio-banca" label="Data e hora" type="datetime-local" value={horario.inicio} error={erros.inicio}
-            onChange={(event) => onChange({ ...horario, inicio: event.target.value })} />
-        </div>
-        <div className="col-12 col-md-5">
+        {!configurarLocal && (
+          <div className="col-12 col-md-7">
+            <Input id="inicio-banca" label="Data e hora" type="datetime-local" value={horario.inicio} error={erros.inicio}
+              min={periodo ? periodo.inicio_agendamento + 'T00:00' : undefined}
+              max={periodo ? periodo.fim_agendamento + 'T23:59' : undefined}
+              aria-describedby={periodo ? 'janela-agendamento' : undefined}
+              onChange={(event) => onChange({ ...horario, inicio: event.target.value })} />
+            {periodo && (
+              <p id="janela-agendamento" className="small text-body-secondary">
+                Agendamento de {formatarData(periodo.inicio_agendamento)} a {formatarData(periodo.fim_agendamento)} · {periodo.descricao}
+              </p>
+            )}
+          </div>
+        )}
+        <div className={configurarLocal ? 'col-12' : 'col-12 col-md-5'}>
           <Input id="duracao-banca" label="Duração (minutos)" type="number" min={1} value={horario.duracao} error={erros.duracao}
             onChange={(event) => onChange({ ...horario, duracao: event.target.value })} />
         </div>

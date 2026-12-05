@@ -5,8 +5,10 @@ import Button from '../components/Button';
 import Card from '../components/Card';
 import HistoricoPdf from '../components/HistoricoPdf';
 import type { ArquivoTcc, StatusArquivoTcc } from '../models/ArquivoTcc';
+import type { Banca } from '../models/Banca';
 import type { Tcc } from '../models/Tcc';
 import { arquivoService } from '../services/arquivoService';
+import { bancaService } from '../services/bancaService';
 import { professorService } from '../services/professorService';
 import { usuarioDaSessao } from '../services/sessao';
 import { tccService } from '../services/tccService';
@@ -14,6 +16,7 @@ import { tccService } from '../services/tccService';
 export default function Orientandos() {
   const usuarioId = usuarioDaSessao()?.id;
   const [tccs, setTccs] = useState<Tcc[]>([]);
+  const [bancas, setBancas] = useState<Banca[]>([]);
   const [selecionado, setSelecionado] = useState<Tcc>();
   const [arquivos, setArquivos] = useState<ArquivoTcc[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -28,8 +31,13 @@ export default function Orientandos() {
       try {
         const professor = await professorService.buscarPelaConta(id);
         if (!professor) throw new Error('Sua conta precisa estar vinculada ao cadastro de um professor.');
-        const trabalhos = await tccService.listarDoOrientador(professor.id);
-        if (ativo) setTccs(trabalhos);
+        const [trabalhos, agenda] = await Promise.all([
+          tccService.listarDoOrientador(professor.id), bancaService.listar(),
+        ]);
+        if (ativo) {
+          setTccs(trabalhos);
+          setBancas(agenda);
+        }
       } catch (falha) {
         if (ativo) setErro(falha instanceof Error ? falha.message : 'Não foi possível carregar os orientandos.');
       } finally {
@@ -95,12 +103,19 @@ export default function Orientandos() {
       {aviso && <Alert variant="success">{aviso}</Alert>}
       {carregando && <p role="status">Carregando orientandos…</p>}
       {!carregando && !erro && tccs.length === 0 && <p>Nenhum TCC sob sua orientação.</p>}
-      {tccs.map((tcc) => (
-        <Card key={tcc.id} title={tcc.titulo}>
-          <p>{tcc.status.replaceAll('_', ' ')}</p>
-          <Button variant="outline-primary" disabled={ocupado} onClick={() => abrir(tcc)}>Ver versões</Button>
-        </Card>
-      ))}
+      {tccs.map((tcc) => {
+        const banca = bancas.find((item) => item.tccId === tcc.id && item.status !== 'CANCELADA');
+        return (
+          <Card key={tcc.id} title={tcc.titulo}>
+            <p>{tcc.status.replaceAll('_', ' ')}</p>
+            <div className="d-flex flex-wrap gap-2">
+              <Button variant="outline-primary" disabled={ocupado} onClick={() => abrir(tcc)}>Ver versões</Button>
+              {banca && <Link className="btn btn-outline-primary" to={'/professor/bancas/' + banca.id}
+                state={{ origem: 'orientandos' }}>Ver detalhes</Link>}
+            </div>
+          </Card>
+        );
+      })}
       {selecionado && (
         <Card title={'Versões de ' + selecionado.titulo}>
           <HistoricoPdf arquivos={arquivos} renderActions={(arquivo) => {

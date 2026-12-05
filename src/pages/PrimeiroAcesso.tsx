@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import Alert from '../components/Alert'
 import Button from '../components/Button'
 import Input from '../components/Input'
+import LayoutAcesso from '../components/LayoutAcesso'
 import { guardarSessao } from '../services/sessao'
 import { criarPrimeiroCoordenador } from '../services/usuarioService'
 
@@ -33,8 +34,8 @@ export default function PrimeiroAcesso() {
   }
 
   return (
-    <main className="container py-5">
-      <form className="card card-body mx-auto" style={{ maxWidth: 460 }} onSubmit={cadastrar}>
+    <LayoutAcesso>
+      <form className="card card-body acesso-form" onSubmit={cadastrar}>
         <h1 className="h3">Primeiro acesso</h1>
         <p>O banco está vazio. Crie a primeira conta de coordenador para começar os cadastros.</p>
         {erro && <Alert>{erro}</Alert>}
@@ -53,6 +54,6 @@ export default function PrimeiroAcesso() {
           </div>
         </fieldset>
       </form>
-    </main>
+    </LayoutAcesso>
   )
 }

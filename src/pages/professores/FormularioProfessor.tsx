@@ -4,14 +4,9 @@ import FormularioCadastro from '../../components/FormularioCadastro';
 import Input from '../../components/Input';
 import Select from '../../components/Select';
 import type { Professor } from '../../models/Professor';
+import { opcoesTitulacao } from '../../models/Professor';
 import type { ContaProfessor } from '../../services/usuarioService';
 import type { FormularioCadastroProps } from '../cadastros/Cadastro';
-
-const titulacoes = [
-  { value: 'ESPECIALISTA', label: 'Especialista' },
-  { value: 'MESTRE', label: 'Mestre' },
-  { value: 'DOUTOR', label: 'Doutor' },
-] as const;
 
 interface FormularioProfessorProps extends FormularioCadastroProps<Professor> {
   contas: readonly ContaProfessor[];
@@ -40,7 +35,7 @@ export default function FormularioProfessor({
     event.preventDefault();
 
     const conta = contasDisponiveis.find(({ id }) => String(id) === campos.usuarioId);
-    const titulacao = titulacoes.find(({ value }) => value === campos.titulacao)?.value;
+    const titulacao = opcoesTitulacao.find(({ value }) => value === campos.titulacao)?.value;
     const siape = campos.siape.trim();
     const area_atuacao = campos.area_atuacao.trim();
     const instituicao_origem = campos.instituicao_origem.trim();
@@ -110,7 +105,7 @@ export default function FormularioProfessor({
             label="Titulação"
             value={campos.titulacao}
             onChange={(event) => setCampos({ ...campos, titulacao: event.target.value })}
-            options={[{ value: '', label: 'Selecione a titulação' }, ...titulacoes]}
+            options={[{ value: '', label: 'Selecione a titulação' }, ...opcoesTitulacao]}
             error={erros.titulacao}
             required
           />

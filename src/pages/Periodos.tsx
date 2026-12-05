@@ -1,11 +1,8 @@
 import type { PeriodoLetivo } from '../models/PeriodoLetivo';
+import { formatarData } from '../models/PeriodoLetivo';
 import { periodoService } from '../services/periodoService';
 import Cadastro from './cadastros/Cadastro';
 import FormularioPeriodo from './periodos/FormularioPeriodo';
-
-function formatarData(data: string) {
-  return data.split('-').reverse().join('/');
-}
 
 const colunas = [
   { chave: 'descricao', titulo: 'Período', render: (periodo: PeriodoLetivo) => periodo.descricao },

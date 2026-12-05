@@ -13,7 +13,7 @@ import LocalDaBanca from '../components/LocalDaBanca';
 import { podeAvaliar } from '../models/Banca';
 import type { Sala } from '../models/Sala';
 import { salaService } from '../services/salaService';
-import { calcularResultado, mostrarNota } from '../models/Avaliacao';
+import { mostrarNota } from '../models/Avaliacao';
 import type { Banca } from '../models/Banca';
 import type { MembroBanca } from '../models/MembroBanca';
 import type { Tcc } from '../models/Tcc';
@@ -28,6 +28,7 @@ interface BancaDoProfessor {
   membro: MembroBanca;
   banca: Banca;
   tcc?: Tcc;
+  notaRegistrada?: number;
 }
 
 export default function AvaliacaoBanca() {
@@ -54,10 +55,17 @@ export default function AvaliacaoBanca() {
         const [membros, agenda, trabalhos, listaSalas] = await Promise.all([
           membroService.listarDoProfessor(professor.id), bancaService.listar(), tccService.listar(), salaService.listar(),
         ]);
+        const avaliacoes = await avaliacaoService.listarDosMembros(membros.map((membro) => membro.id));
         const minhas: BancaDoProfessor[] = [];
         for (const membro of membros) {
           const banca = agenda.find((item) => item.id === membro.bancaId);
-          if (banca) minhas.push({ membro, banca, tcc: trabalhos.find((item) => item.id === banca.tccId) });
+          if (!banca) continue;
+          minhas.push({
+            membro,
+            banca,
+            tcc: trabalhos.find((item) => item.id === banca.tccId),
+            notaRegistrada: avaliacoes.find((item) => item.membroBancaId === membro.id)?.nota,
+          });
         }
         if (ativo) {
           setBancas(minhas);
@@ -93,7 +101,7 @@ export default function AvaliacaoBanca() {
 
   async function salvar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!escolhida || ocupado) return;
+    if (!escolhida || !usuarioId || ocupado) return;
     const valor = Number(nota);
     const problemas: { nota?: string; parecer?: string } = {};
     if (!nota.trim() || !Number.isFinite(valor) || valor < 0 || valor > 10 ||
@@ -107,36 +115,18 @@ export default function AvaliacaoBanca() {
     setOcupado(true);
     setErro('');
     try {
-      const banca = await bancaService.buscarPorId(escolhida.banca.id);
-      if (!podeAvaliar(banca)) {
-        setErro('A avaliação fica disponível a partir do horário da banca confirmada.');
-        return;
-      }
-
-      const dados = {
-        membroBancaId: escolhida.membro.id,
-        nota: valor,
-        parecer: parecer.trim(),
-        exige_correcoes: correcoes,
-        registrada_em: new Date().toISOString(),
-      };
-      const anterior = await avaliacaoService.buscarDoMembro(escolhida.membro.id);
-      if (anterior) await avaliacaoService.atualizar(anterior.id, dados);
-      else await avaliacaoService.criar(dados);
-
-      const [membros, avaliacoes] = await Promise.all([
-        membroService.listarDaBanca(banca.id), avaliacaoService.listar(),
-      ]);
-      const resultado = calcularResultado(membros, avaliacoes);
-      if (resultado) {
-        const atualizada = await bancaService.atualizar(banca.id, { ...resultado, status: 'REALIZADA' });
-        await tccService.atualizar(banca.tccId, { status: resultado.resultado });
-        setBancas((atuais) => atuais.map((item) => item.banca.id === atualizada.id ? { ...item, banca: atualizada } : item));
-      }
+      const atualizada = await avaliacaoService.registrar(usuarioId, {
+        membroBancaId: escolhida.membro.id, nota: valor, parecer: parecer.trim(), exige_correcoes: correcoes,
+      });
+      setBancas((atuais) => atuais.map((item) => {
+        if (item.banca.id !== atualizada.id) return item;
+        const notaRegistrada = item.membro.id === escolhida.membro.id ? valor : item.notaRegistrada;
+        return { ...item, banca: atualizada, notaRegistrada };
+      }));
       setAviso('Avaliação registrada.');
       setEscolhida(undefined);
-    } catch {
-      setErro('Não foi possível concluir a avaliação. Tente novamente.');
+    } catch (falha) {
+      setErro(falha instanceof Error ? falha.message : 'Não foi possível concluir a avaliação.');
     } finally {
       setOcupado(false);
     }
@@ -146,26 +136,52 @@ export default function AvaliacaoBanca() {
     <main className="container py-4">
       <Link to="/professor">Orientandos</Link>
       <h1 className="mt-2">Minhas bancas</h1>
+      <p className="text-body-secondary">Bancas em que você foi escolhido como membro.</p>
       {erro && !escolhida && <Alert>{erro}</Alert>}
       {aviso && <Alert variant="success">{aviso}</Alert>}
       {carregando && <p role="status">Carregando bancas…</p>}
       {!carregando && !erro && bancas.length === 0 && <p>Nenhuma banca atribuída a você.</p>}
-      {bancas.map((item) => (
-        <Card key={item.membro.id} title={item.tcc?.titulo ?? 'Banca ' + item.banca.id}>
-          <p>{item.membro.papel} · {new Date(item.banca.dataHoraInicio).toLocaleString('pt-BR')}</p>
-          <p><Badge>{item.banca.status}</Badge></p>
-          {item.banca.resultado && <p>Resultado: {item.banca.resultado.replaceAll('_', ' ')} · Nota {item.banca.notaFinal !== undefined && mostrarNota(item.banca.notaFinal)}</p>}
-          <LocalDaBanca banca={item.banca} salas={salas} />
-          {item.banca.status === 'CONFIRMADA' && !podeAvaliar(item.banca) && (
-            <p className="text-body-secondary">Avaliação disponível a partir do horário da defesa.</p>
-          )}
-          {podeAvaliar(item.banca) && (
-            <Button disabled={ocupado} onClick={() => abrir(item)}>Registrar avaliação</Button>
-          )}
-        </Card>
-      ))}
-      <Modal show={!!escolhida} title="Avaliação da banca" onClose={() => setEscolhida(undefined)} closeDisabled={ocupado}>
+      {bancas.map((item) => {
+        const avaliacaoLiberada = podeAvaliar(item.banca);
+        const temNota = item.notaRegistrada !== undefined;
+        return (
+          <Card key={item.membro.id} title={item.tcc?.titulo ?? 'Banca ' + item.banca.id}>
+            <p>{item.membro.papel} · {new Date(item.banca.dataHoraInicio).toLocaleString('pt-BR')}</p>
+            <p><Badge>{item.banca.status}</Badge></p>
+            {item.notaRegistrada !== undefined && (
+              <p>
+                <Badge variant="success">Avaliação registrada</Badge>
+                <span className="ms-2">Sua nota {mostrarNota(item.notaRegistrada)}</span>
+              </p>
+            )}
+            {!temNota && avaliacaoLiberada && <p><Badge variant="warning">Avaliação pendente</Badge></p>}
+            {item.banca.resultado && <p>
+              Resultado {item.banca.resultado.replaceAll('_', ' ')}
+              {item.banca.notaFinal !== undefined && <> · Média final {mostrarNota(item.banca.notaFinal)}</>}
+            </p>}
+            <LocalDaBanca banca={item.banca} salas={salas} />
+            {item.banca.status === 'CONFIRMADA' && !avaliacaoLiberada && (
+              <p className="text-body-secondary">Avaliação disponível a partir do horário da defesa.</p>
+            )}
+            <div className="d-flex flex-wrap gap-2">
+              <Link className="btn btn-outline-primary" to={'/professor/bancas/' + item.banca.id}>Ver detalhes</Link>
+              {avaliacaoLiberada && (
+                <Button disabled={ocupado} onClick={() => abrir(item)}>
+                  {temNota ? 'Editar avaliação' : 'Registrar avaliação'}
+                </Button>
+              )}
+            </div>
+          </Card>
+        );
+      })}
+      <Modal amplo show={!!escolhida} title="Avaliação da banca" onClose={() => setEscolhida(undefined)} closeDisabled={ocupado}>
         {escolhida && (
+          <div className="grid-avaliacao">
+          <section className="resumo-horario">
+            <h3 className="h6 mb-2">{escolhida.tcc?.titulo ?? 'Banca ' + escolhida.banca.id}</h3>
+            <p className="small mb-2">{escolhida.membro.papel} · {new Date(escolhida.banca.dataHoraInicio).toLocaleString('pt-BR')}</p>
+            <LocalDaBanca banca={escolhida.banca} salas={salas} />
+          </section>
           <FormularioCadastro ocupado={ocupado} erro={erro} onSubmit={salvar} onCancel={() => setEscolhida(undefined)}>
             <Input id="nota-banca" label="Nota" type="number" min={0} max={10} step="0.01" error={errosCampos.nota}
               value={nota} onChange={(event) => setNota(event.target.value)} />
@@ -176,6 +192,7 @@ export default function AvaliacaoBanca() {
               <label className="form-check-label" htmlFor="correcoes-banca">Exige correções</label>
             </div>
           </FormularioCadastro>
+          </div>
         )}
       </Modal>
     </main>

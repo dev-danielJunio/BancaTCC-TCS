@@ -7,6 +7,7 @@ interface ModalProps {
   onClose: () => void;
   children: ReactNode;
   closeDisabled?: boolean;
+  amplo?: boolean;
 }
 
 export default function Modal({
@@ -15,6 +16,7 @@ export default function Modal({
   onClose,
   children,
   closeDisabled = false,
+  amplo = false,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -29,7 +31,7 @@ export default function Modal({
     <dialog
       ref={dialogRef}
       className="m-auto border-0 rounded-3 p-0 shadow"
-      style={{ width: 'min(32rem, calc(100% - 2rem))' }}
+      style={{ width: amplo ? 'min(55rem, calc(100% - 2rem))' : 'min(32rem, calc(100% - 2rem))' }}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();

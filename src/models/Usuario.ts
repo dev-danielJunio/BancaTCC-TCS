@@ -7,4 +7,5 @@ export interface Usuario {
   senha: string
   perfil: Perfil
   ativo: boolean
+  criado_em?: string | null
 }

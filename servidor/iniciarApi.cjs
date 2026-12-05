@@ -1,7 +1,13 @@
 const { resolve } = require('node:path');
 const jsonServer = require('json-server');
-const carregarBanco = require('./banco.cjs');
+const { carregarBanco } = require('./banco.cjs');
+const cadastrarAluno = require('./cadastrarAluno.cjs');
+const excluirAluno = require('./excluirAluno.cjs');
+const cadastrarProfessor = require('./cadastrarProfessor.cjs');
 const validarBancas = require('./validarBancas.cjs');
+const fluxoBanca = require('./fluxoBanca.cjs');
+const validarCurso = require('./validarCurso.cjs');
+const { validarEdicaoAluno, editarContaAluno } = require('./dadosAluno.cjs');
 
 const arquivo = resolve(process.env.BANCATCC_DB || 'db.json');
 const host = process.env.BANCATCC_HOST || 'localhost';
@@ -59,10 +65,23 @@ app.post('/primeiro-acesso', (req, res) => {
     return;
   }
 
-  const usuario = { id: 1, nome, email, senha, perfil: 'COORDENADOR', ativo: true };
+  const usuario = { id: 1, nome, email, senha, perfil: 'COORDENADOR', ativo: true, criado_em: new Date().toISOString() };
   usuarios.push(usuario).write();
   res.status(201).json({ id: usuario.id, nome, perfil: usuario.perfil });
 });
+
+app.post('/cadastro-aluno', (req, res) => cadastrarAluno(req, res, arquivo));
+app.delete('/alunos/:id', (req, res) => excluirAluno(req, res, arquivo));
+app.patch('/alunos/:id', validarEdicaoAluno);
+app.patch('/contas-aluno/:id', (req, res) => editarContaAluno(req, res, arquivo));
+app.post('/cadastro-professor', (req, res) => cadastrarProfessor(req, res, arquivo));
+
+app.post('/cursos', validarCurso);
+app.patch('/cursos/:id', validarCurso);
+
+app.post('/solicitar-banca', (req, res) => fluxoBanca.solicitar(req, res, arquivo));
+app.patch('/gerenciar-banca/:id', (req, res) => fluxoBanca.gerenciar(req, res, arquivo));
+app.post('/avaliar-banca', (req, res) => fluxoBanca.avaliar(req, res, arquivo));
 
 app.use(validarBancas);
 app.use((req, res, next) => router(req, res, next));

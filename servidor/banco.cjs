@@ -1,4 +1,5 @@
-const { mkdirSync, readFileSync, writeFileSync } = require('node:fs');
+const { randomUUID } = require('node:crypto');
+const { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } = require('node:fs');
 const { dirname } = require('node:path');
 
 const colecoes = [
@@ -12,6 +13,16 @@ function lerArquivo(arquivo) {
   } catch (erro) {
     if (erro.code === 'ENOENT') return '';
     throw erro;
+  }
+}
+
+function salvarBanco(arquivo, banco) {
+  const temporario = arquivo + '.' + randomUUID() + '.tmp';
+  try {
+    writeFileSync(temporario, JSON.stringify(banco, null, 2) + '\n');
+    renameSync(temporario, arquivo);
+  } finally {
+    rmSync(temporario, { force: true });
   }
 }
 
@@ -35,9 +46,9 @@ function carregarBanco(arquivo) {
 
   if (precisaSalvar) {
     mkdirSync(dirname(arquivo), { recursive: true });
-    writeFileSync(arquivo, JSON.stringify(banco, null, 2) + '\n');
+    salvarBanco(arquivo, banco);
   }
   return banco;
 }
 
-module.exports = carregarBanco;
+module.exports = { carregarBanco, salvarBanco };

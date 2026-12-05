@@ -13,9 +13,9 @@ export default function AreaPerfil({ perfil }: AreaPerfilProps) {
   if (usuario.perfil !== perfil) return <Navigate to={'/' + usuario.perfil.toLowerCase()} replace />;
 
   return (
-    <>
+    <div className="painel">
       <Navbar usuario={usuario} />
-      <Outlet />
-    </>
+      <div className="painel-conteudo"><Outlet /></div>
+    </div>
   );
 }

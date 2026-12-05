@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Alert from '../components/Alert'
 import Button from '../components/Button'
 import Input from '../components/Input'
+import LayoutAcesso from '../components/LayoutAcesso'
 import { autenticar, bancoSemUsuarios } from '../services/usuarioService'
 import { encerrarSessao, guardarSessao } from '../services/sessao'
 import PrimeiroAcesso from './PrimeiroAcesso'
@@ -15,6 +16,8 @@ export default function Login() {
   const [enviando, setEnviando] = useState(false)
   const [semUsuarios, setSemUsuarios] = useState(false)
   const navigate = useNavigate()
+  const { state } = useLocation()
+  const contaCriada = (state as { contaCriada?: boolean } | null)?.contaCriada
 
   useEffect(() => {
     let ativo = true
@@ -56,9 +59,11 @@ export default function Login() {
   if (semUsuarios) return <PrimeiroAcesso />
 
   return (
-    <main className="container py-5">
-      <form className="card card-body mx-auto" style={{ maxWidth: 420 }} onSubmit={entrar}>
-        <h1 className="h3 mb-4">Entrar no BancaTCC</h1>
+    <LayoutAcesso>
+      <form className="card card-body acesso-form" onSubmit={entrar}>
+        <h1 className="h3 mb-1">Entrar no BancaTCC</h1>
+        <p className="text-body-secondary mb-4">Acesse sua conta para continuar.</p>
+        {contaCriada && !erro && <Alert variant="success">Conta criada. Entre com o e-mail e a senha cadastrados.</Alert>}
         {erro && <Alert>{erro}</Alert>}
         <Input id="email" label="E-mail" type="email" value={email}
           onChange={(event) => setEmail(event.target.value)} required />
@@ -67,7 +72,8 @@ export default function Login() {
         <Button type="submit" disabled={enviando}>
           {enviando ? 'Entrando…' : 'Entrar'}
         </Button>
+        <p className="text-center mt-3 mb-0">Ainda precisa de uma conta? <Link to="/cadastro/aluno">Fazer cadastro</Link></p>
       </form>
-    </main>
+    </LayoutAcesso>
   )
 }
