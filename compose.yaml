@@ -1,0 +1,19 @@
+services:
+  frontend:
+    build:
+      context: .
+      target: frontend
+    ports:
+      - "127.0.0.1:5173:5173"
+
+  api:
+    build:
+      context: .
+      target: api
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - dados:/app/data
+
+volumes:
+  dados:
