@@ -10,6 +10,8 @@ Rode `npm install`. Depois, use `npm run api` e `npm run dev` em terminais separ
 
 Com Docker, rode `docker compose up --build` com as portas 5173 e 3001 livres. A aplicação abre em [localhost:5173](http://localhost:5173/).
 
+Com o banco vazio ou apagado, a API recria as coleções vazias. A tela **Primeiro acesso** permite criar a conta de coordenador.
+
 ## Contas de teste
 
 Todas usam a senha `123`.

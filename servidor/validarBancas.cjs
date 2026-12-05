@@ -74,26 +74,10 @@ function aplicarRegras(req, res, next) {
 }
 
 const colecoes = ['bancas', 'membrosBanca', 'tccs', 'salas', 'periodos', 'professores'];
-let fila = Promise.resolve();
-
 module.exports = function validarBancas(req, res, next) {
   const [, recurso] = req.path.split('/');
   if (!colecoes.includes(recurso) || !['POST', 'PATCH', 'PUT', 'DELETE'].includes(req.method)) {
     return next();
   }
-
-  // A próxima requisição valida os dados depois que esta gravação termina.
-  fila = fila.then(() => new Promise((liberar) => {
-    if (res.destroyed) {
-      liberar();
-      return;
-    }
-    res.once('finish', liberar);
-    res.once('close', liberar);
-    try {
-      aplicarRegras(req, res, next);
-    } catch (erro) {
-      next(erro);
-    }
-  }));
+  return aplicarRegras(req, res, next);
 };

@@ -1,18 +1,31 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Alert from '../components/Alert'
 import Button from '../components/Button'
 import Input from '../components/Input'
-import { autenticar } from '../services/usuarioService'
-import { guardarSessao } from '../services/sessao'
+import { autenticar, bancoSemUsuarios } from '../services/usuarioService'
+import { encerrarSessao, guardarSessao } from '../services/sessao'
+import PrimeiroAcesso from './PrimeiroAcesso'
 
 export default function Login() {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [semUsuarios, setSemUsuarios] = useState(false)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    let ativo = true
+    bancoSemUsuarios().then((vazio) => {
+      if (ativo && vazio) {
+        encerrarSessao()
+        setSemUsuarios(true)
+      }
+    }, () => undefined)
+    return () => { ativo = false }
+  }, [])
 
   async function entrar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -22,6 +35,11 @@ export default function Login() {
     try {
       const usuario = await autenticar(email, senha)
       if (!usuario) {
+        if (await bancoSemUsuarios()) {
+          encerrarSessao()
+          setSemUsuarios(true)
+          return
+        }
         setErro('E-mail ou senha inválidos.')
         return
       }
@@ -34,6 +52,8 @@ export default function Login() {
       setEnviando(false)
     }
   }
+
+  if (semUsuarios) return <PrimeiroAcesso />
 
   return (
     <main className="container py-5">

@@ -38,3 +38,15 @@ export async function salvarContaProfessor(nome: string, email: string, senha: s
   })
   return { id: usuario.id, nome: usuario.nome, email: usuario.email }
 }
+
+export async function bancoSemUsuarios() {
+  const usuarios = await request<Usuario[]>('/usuarios?_limit=1')
+  return usuarios.length === 0
+}
+
+export function criarPrimeiroCoordenador(nome: string, email: string, senha: string) {
+  return request<UsuarioDaSessao>('/primeiro-acesso', {
+    method: 'POST',
+    body: JSON.stringify({ nome, email, senha }),
+  })
+}

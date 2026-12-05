@@ -3,14 +3,16 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
-FROM dependencias AS frontend
+FROM dependencias AS fontes
 COPY . .
+
+FROM fontes AS frontend
 RUN npm run build
 EXPOSE 5173
 CMD ["./node_modules/.bin/vite", "preview", "--host", "0.0.0.0", "--port", "5173", "--strictPort"]
 
-FROM dependencias AS api
-COPY servidor/ ./servidor/
-COPY db.json ./data/db.json
+FROM fontes AS api
+RUN mkdir -p data && if [ -f db.json ]; then cp db.json data/db.json; fi
+ENV BANCATCC_DB=data/db.json BANCATCC_HOST=0.0.0.0
 EXPOSE 3001
-CMD ["./node_modules/.bin/json-server", "--watch", "data/db.json", "--host", "0.0.0.0", "--port", "3001", "--middlewares", "servidor/validarBancas.cjs"]
+CMD ["node", "servidor/iniciarApi.cjs"]
